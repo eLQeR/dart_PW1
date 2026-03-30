@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Лабораторна робота 1 (Dart)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,sans-serif;background:#f4f6f9;padding:20px;color:#333}
+h1{text-align:center;color:#1a3a5c;margin-bottom:4px}.sub{text-align:center;color:#666;margin-bottom:20px;font-size:.9em}
+.tabs{display:flex;justify-content:center;gap:4px;margin-bottom:16px}
+.tab{padding:10px 24px;border:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:1em;background:#dde4ef;color:#333}
+.tab.active{background:#fff;font-weight:700;box-shadow:0 -2px 6px rgba(0,0,0,.08)}
+.panel{display:none;max-width:800px;margin:0 auto;background:#fff;padding:24px;border-radius:0 8px 8px 8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.panel.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
+label{font-size:.85em;color:#555;display:block;margin-bottom:2px}
+input{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:.95em}
+button.calc{display:block;margin:16px auto 0;padding:10px 40px;background:#3a7bd5;color:#fff;border:none;border-radius:8px;font-size:1em;cursor:pointer}
+.results{margin-top:16px}.results h3{color:#1a3a5c;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;margin-bottom:12px}th,td{border:1px solid #eee;padding:6px 10px;text-align:center;font-size:.9em}
+th{background:#f0f4fa;font-weight:600}.error{color:#c00;text-align:center;margin-top:8px}
+.formulas{background:#f8f9fb;padding:12px;border-radius:6px;margin-bottom:16px;font-size:.85em;color:#555}
+</style>
+</head>
+<body>
+<h1>Лабораторна робота 1</h1>
+<p class="sub">Кросплатформний мобільний калькулятор на мові DART — Склад палива та теплота згоряння</p>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(0)">Завдання 1 — Тверде паливо</button>
+  <button class="tab" onclick="switchTab(1)">Завдання 2 — Мазут</button>
+</div>
+
+<div id="p0" class="panel active">
+  <div class="formulas">КРС = 100/(100-W<sup>P</sup>), КРГ = 100/(100-W<sup>P</sup>-A<sup>P</sup>)<br>
+  Q<sup>P</sup><sub>H</sub> = 339C<sup>P</sup> + 1030H<sup>P</sup> - 108,8(O<sup>P</sup> - S<sup>P</sup>) - 25W<sup>P</sup> [кДж/кг]</div>
+  <div class="grid">
+    <div><label>H<sup>P</sup>, %</label><input id="t1_hp" type="number" step="any" value="1.9"></div>
+    <div><label>C<sup>P</sup>, %</label><input id="t1_cp" type="number" step="any" value="21.1"></div>
+    <div><label>S<sup>P</sup>, %</label><input id="t1_sp" type="number" step="any" value="2.60"></div>
+    <div><label>N<sup>P</sup>, %</label><input id="t1_np" type="number" step="any" value="0.20"></div>
+    <div><label>O<sup>P</sup>, %</label><input id="t1_op" type="number" step="any" value="7.10"></div>
+    <div><label>W<sup>P</sup>, %</label><input id="t1_wp" type="number" step="any" value="53.0"></div>
+    <div><label>A<sup>P</sup>, %</label><input id="t1_ap" type="number" step="any" value="14.1"></div>
+  </div>
+  <button class="calc" onclick="calcTask1()">Розрахувати</button>
+  <div id="r1" class="results"></div>
+</div>
+
+<div id="p1" class="panel">
+  <div class="formulas">Перерахунок складу мазуту з горючої на робочу масу<br>
+  Q<sup>r</sup><sub>i</sub> = Q<sup>daf</sup><sub>i</sub>·(100-W<sup>r</sup>-A<sup>r</sup>)/100 - 0,025·W<sup>r</sup></div>
+  <div class="grid">
+    <div><label>C<sup>Г</sup>, %</label><input id="t2_cg" type="number" step="any" value="85.50"></div>
+    <div><label>H<sup>Г</sup>, %</label><input id="t2_hg" type="number" step="any" value="11.20"></div>
+    <div><label>O<sup>Г</sup>, %</label><input id="t2_og" type="number" step="any" value="0.80"></div>
+    <div><label>S<sup>Г</sup>, %</label><input id="t2_sg" type="number" step="any" value="2.50"></div>
+    <div><label>Q<sup>daf</sup><sub>i</sub>, МДж/кг</label><input id="t2_qdafi" type="number" step="any" value="40.40"></div>
+    <div><label>W<sup>r</sup>, %</label><input id="t2_wr" type="number" step="any" value="2.00"></div>
+    <div><label>A<sup>d</sup>, %</label><input id="t2_ad" type="number" step="any" value="0.15"></div>
+    <div><label>V, мг/кг</label><input id="t2_v" type="number" step="any" value="333.3"></div>
+  </div>
+  <button class="calc" onclick="calcTask2()">Розрахувати</button>
+  <div id="r2" class="results"></div>
+</div>
+
+<script>
+function switchTab(i){document.querySelectorAll('.panel').forEach((p,j)=>{p.classList.toggle('active',j===i)});document.querySelectorAll('.tab').forEach((t,j)=>{t.classList.toggle('active',j===i)})}
+function v(id){return parseFloat(document.getElementById(id).value)||0}
+
+async function calcTask1(){
+  const body={hp:v('t1_hp'),cp:v('t1_cp'),sp:v('t1_sp'),np:v('t1_np'),op:v('t1_op'),wp:v('t1_wp'),ap:v('t1_ap')};
+  const r=await(await fetch('/api/task1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+  if(r.error){document.getElementById('r1').innerHTML=`<p class="error">${r.error}</p>`;return}
+  document.getElementById('r1').innerHTML=`
+  <h3>Коефіцієнти перерахунку</h3>
+  <table><tr><th>К<sup>РС</sup></th><th>К<sup>РГ</sup></th></tr><tr><td>${r.kpc.toFixed(4)}</td><td>${r.kpg.toFixed(4)}</td></tr></table>
+  <h3>Суха маса, %</h3>
+  <table><tr><th>H<sup>C</sup></th><th>C<sup>C</sup></th><th>S<sup>C</sup></th><th>N<sup>C</sup></th><th>O<sup>C</sup></th><th>A<sup>C</sup></th></tr>
+  <tr><td>${r.hc.toFixed(2)}</td><td>${r.cc.toFixed(2)}</td><td>${r.sc.toFixed(2)}</td><td>${r.nc.toFixed(3)}</td><td>${r.oc.toFixed(2)}</td><td>${r.ac.toFixed(2)}</td></tr></table>
+  <h3>Горюча маса, %</h3>
+  <table><tr><th>H<sup>Г</sup></th><th>C<sup>Г</sup></th><th>S<sup>Г</sup></th><th>N<sup>Г</sup></th><th>O<sup>Г</sup></th></tr>
+  <tr><td>${r.hg.toFixed(2)}</td><td>${r.cg.toFixed(2)}</td><td>${r.sg.toFixed(2)}</td><td>${r.ng.toFixed(3)}</td><td>${r.og.toFixed(2)}</td></tr></table>
+  <h3>Нижча теплота згоряння</h3>
+  <table><tr><th>Q<sup>P</sup><sub>H</sub>, кДж/кг</th><th>Q<sup>P</sup><sub>H</sub>, МДж/кг</th><th>Q<sup>C</sup><sub>H</sub>, МДж/кг</th><th>Q<sup>Г</sup><sub>H</sub>, МДж/кг</th></tr>
+  <tr><td>${r.qrnKj.toFixed(1)}</td><td>${r.qrnMj.toFixed(4)}</td><td>${r.qdi.toFixed(2)}</td><td>${r.qdafi.toFixed(2)}</td></tr></table>`;
+}
+
+async function calcTask2(){
+  const body={cg:v('t2_cg'),hg:v('t2_hg'),og:v('t2_og'),sg:v('t2_sg'),qdafi:v('t2_qdafi'),wr:v('t2_wr'),ad:v('t2_ad'),v:v('t2_v')};
+  const r=await(await fetch('/api/task2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+  if(r.error){document.getElementById('r2').innerHTML=`<p class="error">${r.error}</p>`;return}
+  document.getElementById('r2').innerHTML=`
+  <h3>Робоча маса мазуту</h3>
+  <table><tr><th>C<sup>P</sup>, %</th><th>H<sup>P</sup>, %</th><th>O<sup>P</sup>, %</th><th>S<sup>P</sup>, %</th><th>A<sup>P</sup>, %</th><th>V<sup>P</sup>, мг/кг</th></tr>
+  <tr><td>${r.cr.toFixed(2)}</td><td>${r.hr.toFixed(2)}</td><td>${r.or.toFixed(2)}</td><td>${r.sr.toFixed(2)}</td><td>${r.ar.toFixed(4)}</td><td>${r.vr.toFixed(2)}</td></tr></table>
+  <h3>Нижча теплота згоряння</h3>
+  <table><tr><th>Q<sup>r</sup><sub>i</sub>, МДж/кг</th></tr><tr><td>${r.qri.toFixed(2)}</td></tr></table>`;
+}
+</script>
+</body></html>
